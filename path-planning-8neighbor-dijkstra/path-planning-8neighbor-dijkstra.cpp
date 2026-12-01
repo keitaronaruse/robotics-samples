@@ -5,7 +5,7 @@
  * @date 2026-12-01
  * @copyright MIT License
  * @details
- * @note Memory: O( N ), Time: O( N log N ), N = 2*10^6
+ * @note Memory: O( N ), Time: O( N log N ), N = H W, H, W = 10^3
  */
 #include <iostream>
 #include <iomanip>
@@ -74,9 +74,6 @@ const std::string::value_type &ref( const std::vector< std::string > &cc, const 
 //  2D grid relates
 template < class A, class B >
 bool is_in_range( const std::pair< A, B > &p, const std::pair< A, B > &down_left, const std::pair< A, B > &up_right );
-
-//  Binorminal relates
-long long binorm_2( long long n );
 
 //  Output functions
 template < class T >
@@ -226,7 +223,18 @@ bool is_in_range( const std::pair< A, B > &p, const std::pair< A, B > &down_left
     return false;
 }
 
+//  Print functions
+template < class T >
+std::ostream &println( std::ostream &os, const std::vector< T > &v ) {
+    for( const auto &e : v ) {
+        os << e << std::endl;
+    }
+    return os;
+}
+
+//  Constants
 const int INF = 1 << 30;
+const long long INFLL = 1LL << 60;
 
 int main( ) {
     //  Read K, 1 <= K
