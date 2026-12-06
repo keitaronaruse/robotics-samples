@@ -1,10 +1,10 @@
 /**
- * @file path-planning-8neighbor-dijkstra.cpp
- * @brief
+ * @file max-cum-clear-min-length-path-given-neighbor-dijkstra.cpp
+ * @brief Find the cumulative maximum clearance path for a given obstcle location.
  * @author Keitaro Naruse
- * @date 2026-12-01
+ * @date 2026-12-01, 2026-12-06
  * @copyright MIT License
- * @details
+ * @details nighbor of eight, by Dijkstra's algorothm, implemented by proprotiy_queue
  * @note Memory: O( N ), Time: O( N log N ), N = H W, H, W = 10^3
  */
 #include <iostream>
@@ -234,7 +234,6 @@ std::ostream &println( std::ostream &os, const std::vector< T > &v ) {
 
 //  Constants
 const int INF = 1 << 30;
-const long long INFLL = 1LL << 60;
 
 int main( ) {
     //  Read K, 1 <= K
@@ -263,22 +262,42 @@ int main( ) {
     //  Main::Solve
     auto solve = [ & ]( ) {
         //  Main::Preprocess
-        // std::cerr << std::pair< int, int >{ H, W } << " " << M << std::endl;
-        // std::cerr << Obs_Pos << std::endl;
-        std::vector< std::vector< bool > > is_obst( H, std::vector< bool >( W, false ) );
+        //  pos = { v, u }
+        using pos = std::pair< int, int >;
+        //  cost = { cumulative clearance (negative), positive path length }
+        using cost = std::pair< int, int >;
+        //  state = { cost, pos }
+        using state = std::pair< cost, pos >;
+
+        //  Make a clearance table, O( N )
+        std::vector< std::vector< int > > clear( H, std::vector< int >( W, -INF ) );
+        std::queue< std::pair< int, int > > que;
         for( int i = 0; i < M; i++ ) {
-            is_obst.at( Obs_Pos.at( i ).first ).at( Obs_Pos.at( i ).second ) = true;
+            clear.at( Obs_Pos.at( i ).first ).at( Obs_Pos.at( i ).second ) = 0;
+            que.push( Obs_Pos.at( i ) );
         }
+        while( !que.empty( ) ) {
+            auto p = que.front( );
+            que.pop( );
+            for( const auto &cd : Cost_Dij ) {
+                auto [ c, d ] = cd;
+                auto q = p + d;
+                if( is_in_range( q, { 0, 0 }, { H, W } ) and clear.at( q.first ).at( q.second ) == -INF ) {
+                    clear.at( q.first ).at( q.second ) = clear.at( p.first ).at( p.second ) - 1;
+                    que.push( q );
+                }
+            }
+        }
+        // std::cerr << clear << std::endl;
 
         //  Main::Find a solution
-        using pos = std::pair< int, int >;
-        using state = std::pair< int, pos >;
         std::priority_queue< state, std::vector< state >, std::greater< state > > pq;
-        std::vector< std::vector< int > > cost( H, std::vector< int >( W, INF ) );
+        std::vector< std::vector< cost > > cost_table( H, std::vector< cost >( W, { INF, INF } ) );
         std::vector< std::vector< pos > > prev( H, std::vector< pos >( W, { INF, INF } ) );
 
-        cost.at( S.first ).at( S.second ) = 0;
-        pq.push( { 0, S } );
+        //  Find maximum cumulative clearance, O( N log N )
+        cost_table.at( S.first ).at( S.second ) = { clear.at( S.first ).at( S.second ), 0 };
+        pq.push( { cost_table.at( S.first ).at( S.second ), S } );
         while( !pq.empty( ) ) {
             auto s = pq.top( );
             auto [ c, p ] = s;
@@ -286,26 +305,32 @@ int main( ) {
             // if( p == G ) {
             //     break;
             // }
-            if( c != cost.at( p.first ).at( p.second ) ) {
+            if( c != cost_table.at( p.first ).at( p.second ) ) {
                 continue;
             }
             for( const auto &c_d : Cost_Dij ) {
-                const auto &[ c2, d ] = c_d;
+                const auto &[ c_len, d ] = c_d;
                 auto q = p + d;
-                if( is_in_range( q, { 0, 0 }, { H, W } ) and !is_obst.at( q.first ).at( q.second ) and
-                    c + c2 < cost.at( q.first ).at( q.second ) ) {
-                    cost.at( q.first ).at( q.second ) = c + c2;
-                    prev.at( q.first ).at( q.second ) = p;
-                    pq.push( { c + c2, q } );
+                if( is_in_range( q, { 0, 0 }, { H, W } ) and clear.at( q.first ).at( q.second ) != 0 ) {
+                    auto c_new = std::pair< int, int >{ std::max( c.first, clear.at( q.first ).at( q.second ) ),
+                                                        c.second + c_len };
+                    if( c_new < cost_table.at( q.first ).at( q.second ) ) {
+                        cost_table.at( q.first ).at( q.second ) = c_new;
+                        prev.at( q.first ).at( q.second ) = p;
+                        pq.push( { c_new, q } );
+                    }
                 }
             }
         }
 
+        //  Find a path by back-tracking
         std::vector< pos > path;
-        if( cost.at( G.first ).at( G.second ) == INF ) {
-            return std::pair< int, std::vector< pos > >{ cost.at( G.first ).at( G.second ), path };
+        //  If a goal has not been visited, early return with an empty path
+        if( cost_table.at( G.first ).at( G.second ) == cost{ INF, INF } ) {
+            return std::pair< cost, std::vector< pos > >{ cost_table.at( G.first ).at( G.second ), path };
         }
 
+        //  If a goal has been visited, retrieve a path
         auto p = G;
         path.push_back( p );
         while( prev.at( p.first ).at( p.second ) != pos{ INF, INF } ) {
@@ -313,7 +338,8 @@ int main( ) {
             path.push_back( p );
         }
         std::reverse( path.begin( ), path.end( ) );
-        return std::pair< int, std::vector< pos > >{ cost.at( G.first ).at( G.second ), path };
+
+        return std::pair< cost, std::vector< pos > >{ cost_table.at( G.first ).at( G.second ), path };
     };
 
     //  Main::Find a solution
