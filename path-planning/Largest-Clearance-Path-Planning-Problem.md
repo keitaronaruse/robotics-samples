@@ -71,23 +71,32 @@ A path clearance of the path is 3 because 3 is a minumum point clearance. /
 このパスの経路クリアランスは，地点クリアランスの最小値が3であるため3となる。
 
 ## Problem / 問題
-Given, workspace, start and goal.  Find a path of maximum path clearance and output a path clearance and path length of it. If several paths of maximum clearance exist, find a path of the shortest length. You may output any of them if multiple paths of maximum-clearance and shortest-length. /
+Given, workspace, start and goal. Suppose a robot can move either of up, down, left and right. 
+Find a path of maximum path clearance and output a path clearance and path length of it. If several paths of maximum clearance exist, find a path of the shortest length. You may output any of them if multiple paths of maximum-clearance and shortest-length. /
 
-作業空間とスタート，ゴールが与えらえらる．
+作業空間とスタート，ゴールが与えられる．
+ロボットは上下左右に動けるものとする．
 このときスタートからゴールまでの経路クリアランスを最大にする経路を求め，
 その経路クリアランスと経路長を出力せよ．
 もし経路クリアランスが最大の経路が複数存在するときは、経路長が短い経路を求めよ。
 最大クリアランスで最小経路長の経路が複数存在するときは、どの経路を出力しても良い。
 
+### Constraints / 制約
+- 1 <= H, 1 <= W, H * W <= 10^6
+- Sij = [ .# ]
+- 1 <= Sv <= H, 1 <= Su <= W
+- 1 <= Gv <= H, 1 <= Gu <= W
+
 ### Inputs /  入力
 <pre>
 H W 
-S_11 S_12 ... S_1W
-S_21 S_22 ... S_2W
+S11 S12 ... S1W
+S21 S22 ... S2W
 ...
-S_H1 S_H2 ... S_HW
+SH1 S_H2 ... SHW
 Sv Su
 Gy Gu
 </pre>
-
-### Constraints / 制約
+- .: Free / 自由空間, #: Obstacle / 障害物
+- Sv, Su: Start / スタート
+- Gv, Gu: Goal / ゴール
